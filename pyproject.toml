@@ -17,6 +17,7 @@ dependencies = [
 
 [project.optional-dependencies]
 postgres = ["psycopg[binary]>=3.2"]
+task-preview = ["pydantic-ai-slim[openai]==1.107.11"]
 telemetry = [
   "opentelemetry-api>=1.37",
   "opentelemetry-sdk>=1.37",
@@ -27,6 +28,7 @@ dev = ["pytest>=8.0", "httpx>=0.27"]
 [project.scripts]
 onebridge = "onebridge.cli:main"
 onebridge-release = "onebridge.release_cli:main"
+onebridge-task-preview = "onebridge.task_preview:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
