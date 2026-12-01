@@ -46,12 +46,13 @@ def mock_model(monkeypatch):
                 "usage": {"prompt_tokens": 40, "completion_tokens": 10, "total_tokens": 50}
             })
 
-        def client_factory(*args, **kwargs):
-            assert kwargs["trust_env"] is False
-            assert kwargs["follow_redirects"] is False
-            return real_client(*args, transport=httpx.MockTransport(handle), **kwargs)
+        class MockClient(real_client):
+            def __init__(self, *args, **kwargs):
+                assert kwargs["trust_env"] is False
+                assert kwargs["follow_redirects"] is False
+                super().__init__(*args, transport=httpx.MockTransport(handle), **kwargs)
 
-        monkeypatch.setattr(httpx, "AsyncClient", client_factory)
+        monkeypatch.setattr(httpx, "AsyncClient", MockClient)
         return calls
 
     return install
