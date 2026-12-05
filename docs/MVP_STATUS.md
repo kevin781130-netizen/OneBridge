@@ -173,8 +173,120 @@ The next high-value work is to replace mocks with real adapters while preserving
 
 - Start only after VLA completion and explicit user instruction.
 - Execute one backlog ID at a time; do not batch-fork projects.
+- Respect dependency order: OB-021/OB-029 security and license gates, OB-022 qualification before OB-023 adapter work, then OB-024/OB-025; execute OB-030–OB-035 only against the selected qualified provider(s), and OB-036 only if multi-customer SaaS is approved.
 - Before editing, inspect the current branch, HEAD, worktree status and relevant upstream version; preserve all existing user changes.
 - Work on a dedicated feature branch. Never modify `main`, force-push, or merge without explicit authorization.
 - Prefer configuration and existing interfaces over code. No new Agent Runtime, Controller, Scheduler, Queue, database or Approval engine.
 - Run focused tests for the changed boundary; do not launch a long full-suite run unless explicitly requested.
 - Report changed files, exact test commands/results, live-vs-mock evidence, remaining risks and commit SHA. Do not claim live qualification from mock tests.
+
+
+### OB-030 — P1: Social account, workspace and team access management
+
+**Work for Claude**
+1. Reuse the selected social-publishing engine's supported OAuth and account-connection flows; do not implement a second platform OAuth/token vault in OneBridge.
+2. Define the OneBridge-side mapping for tenant/workspace, connected provider account, provider account ID, granted scopes, connection status and owning user/team.
+3. Ensure platform access/refresh tokens remain in the publishing service's protected credential store and never appear in OneBridge task payloads, logs, artifacts or agent context.
+4. Enforce workspace membership and role-based access for viewing, connecting, disconnecting and using social accounts.
+5. Support disconnected, expired, revoked and insufficient-scope states with explicit operator-visible diagnostics.
+
+**Acceptance**
+- A test workspace can connect, list, authorize and disconnect supported test accounts.
+- Cross-tenant account access is rejected.
+- Tokens are never returned to agents or written to OneBridge logs/artifacts.
+- Required platform scopes and reauthorization behavior are documented per provider.
+
+### OB-031 — P1: Unified content library and media asset lifecycle
+
+**Work for Claude**
+1. Reuse OneBridge's existing Artifact and object-storage foundations as the canonical provenance/integrity record; do not add a second general-purpose asset database or object store.
+2. Define the minimum content metadata needed for social use: title, brand/workspace, campaign, media type, MIME type, dimensions, duration, aspect ratio, language, tags, source task, SHA-256 and lifecycle status.
+3. Use the selected publishing engine's supported media-upload mechanism for platform delivery; store only stable references and evidence in OneBridge.
+4. Support image, video, thumbnail, caption/subtitle and platform-specific derivative references.
+5. Define retention, deletion and orphan cleanup without deleting assets still referenced by published posts or audit records.
+
+**Acceptance**
+- A generated CutPilot/H3 artifact can be traced from source task through content record to the remote post.
+- MIME type, size, dimensions, duration and platform constraints are validated before submission.
+- Duplicate uploads are avoided where the upstream API supports idempotency or content lookup.
+- Asset provenance and integrity can be verified by SHA-256.
+
+### OB-032 — P1: Complete social post lifecycle and platform-specific publishing controls
+
+**Work for Claude**
+1. Verify the selected engine's actual support for draft creation, edit, schedule, reschedule, cancel, publish-now and remote status retrieval for each platform.
+2. Define a platform capability matrix rather than assuming all providers support identical operations.
+3. Support per-platform caption/text variants, hashtags, mentions, thumbnail/cover, alt text, visibility, location and media ordering only where the official platform API permits them.
+4. Validate character limits, media formats, aspect ratios, duration, file size, account type and platform-specific requirements before scheduling.
+5. Preserve the human approval boundary for all externally visible actions; edits that materially change approved content must invalidate or renew approval.
+6. Reconcile remote state after timeouts and webhook duplication; never blindly retry a potentially successful publish.
+
+**Acceptance**
+- A provider-by-provider matrix lists supported operations and known restrictions with evidence.
+- Targeted tests cover draft, edit, schedule, reschedule, cancel, publish, timeout reconciliation and approval invalidation.
+- Unsupported operations fail clearly without pretending they succeeded.
+
+### OB-033 — P1: Full social analytics coverage
+
+**Work for Claude**
+1. Start with the selected publishing engine's native analytics and official provider APIs.
+2. Define separate metric groups for account/profile, individual post, audience/demographics and historical content; do not claim a metric is available unless the provider exposes it for the connected account type and scopes.
+3. Record metric definition, provider, account/post ID, collection timestamp, reporting window, timezone, freshness, aggregation method and source evidence.
+4. Support historical content not originally published through the system when the provider API allows it.
+5. Normalize cross-platform metrics without treating different provider definitions (views, reach, impressions, engagement) as interchangeable.
+6. Keep raw provider results traceable and distinguish measured facts from AI-generated interpretation or recommendations.
+
+**Acceptance**
+- A per-platform analytics matrix lists available metrics, account prerequisites, scopes, retention windows and limitations.
+- Account-level and post-level reporting are tested with real test accounts.
+- Historical-content coverage is explicitly verified or marked unsupported.
+- Reports disclose missing, delayed, estimated or non-comparable metrics.
+
+### OB-034 — P1: Unified social inbox and comment/reply workflow
+
+**Work for Claude**
+1. Compare the already-forked Chatwoot deployment against BrightBean Studio only for documented gaps in social comments, mentions, DMs and reviews.
+2. Select one inbox authority; do not deploy two competing conversation stores or duplicate customer identities.
+3. Verify provider-specific read/reply permissions, webhook coverage, message threading, attachments, moderation/deletion limits and retention.
+4. Route proposed AI replies through a draft/review step. Require authenticated human approval before sending public replies or sensitive/private messages until a separately approved policy permits narrower automation.
+5. Preserve source platform, account, conversation/message IDs, timestamps and delivery receipts.
+6. Apply idempotency and reconciliation to inbound webhooks and outbound replies.
+
+**Acceptance**
+- A channel matrix records read/reply support and restrictions for each connected platform.
+- Duplicate webhooks do not create duplicate messages.
+- Unauthorized, cross-tenant or unapproved replies are rejected.
+- The selected inbox and system-of-record boundary are documented.
+
+### OB-035 — P2: Social listening and keyword monitoring
+
+**Work for Claude**
+1. Evaluate the selected publishing/inbox providers' native monitoring first.
+2. Evaluate Open Social Listening only after verifying its SocQ API dependency, pricing, quotas, platform coverage, data rights, freshness and retention.
+3. Define monitored keywords, brand names, competitor terms, language, exclusions, polling interval, alert thresholds and workspace ownership.
+4. Store source URL/ID, provider, observation time and retrieval time; deduplicate repeated observations.
+5. Do not scrape restricted/private content or promise access to data unavailable through authorized APIs.
+6. Clearly distinguish raw mentions, sentiment classification and AI inference.
+
+**Acceptance**
+- A source/coverage/cost matrix is approved before enabling a paid API.
+- Monitoring can be paused and rate-limited per workspace.
+- Alerts link to verifiable source records and expose collection freshness.
+- Unsupported platforms and unavailable data are explicitly reported.
+
+### OB-036 — P2 / conditional: Usage metering, plans and subscription billing
+
+**Scope condition:** Required only if the user decides to sell ONEBRIDGE as a multi-customer hosted SaaS. It is not a prerequisite for operating the user's own brand.
+
+**Work for Claude**
+1. First define billable units: connected accounts, published posts, media storage, worker/GPU minutes, analytics/listening API usage and seats.
+2. Implement metering against existing tenant/workspace/task boundaries; do not add a second identity or task ledger.
+3. Define quotas, soft warnings, hard limits, grace periods, overage policy and operator overrides.
+4. Evaluate a payment provider only after commercial model, supported countries, tax/invoicing and refund requirements are specified.
+5. Never allow billing webhooks to grant elevated permissions without signature verification and idempotent event processing.
+
+**Acceptance**
+- Usage records are attributable, deduplicated and auditable per tenant and billing period.
+- Quota enforcement is tested at boundaries and does not corrupt already-running tasks.
+- Billing remains disabled for single-brand/self-hosted operation unless explicitly enabled.
+- Payment-provider, tax and legal requirements are documented before launch.
