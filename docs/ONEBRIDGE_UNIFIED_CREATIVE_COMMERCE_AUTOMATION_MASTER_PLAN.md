@@ -29,7 +29,7 @@
 - 多平台帳號連接、OAuth／憑證生命週期及租戶隔離。
 - 素材庫引用、內容草稿、多平台格式與排程發布。
 - 發布前預覽、人工批准、取消、狀態追蹤、失敗對帳及稽核。
-- 社群成效、受眾、關鍵字監測、留言讀取／回覆（依平台 API 權限）。
+- 社群成效、受眾、關鍵字監測、留言讀取／回覆（依平台 API 權限）；需要跨渠道客服收件匣時，評估 Chatwoot。
 - GA4、商品、訂單、退款、毛利及 ROAS 回饋。
 - 雲端 24/7 控制平面與背景工作；本機 GPU Worker 可離線／受控接入。
 - Agent 透過既有 OpenMausBot、Skills、MCP 與 CLI 操作，不另造 Agent Runtime。
@@ -201,6 +201,7 @@ Po Once 官方 Agent 文件顯示其提供 Hosted MCP（OAuth 瀏覽器授權）
 | Audience demographics | 受眾資料讀取 | 最低樣本數、平台限制、隱私與資料保留 |
 | Keyword search / monitors | 可選監測 Adapter | 官方 API 可用性、搜尋窗口、配額及平台條款 |
 | Comment read / reply / automation | 留言工作流 | 讀取與寫入 scope 分離；回覆前展示內容並取得明確批准 |
+| 客服收件匣／人工接手 | Chatwoot 作為可選客服前台，OneBridge 保持正式任務權威 | Webhook、聯絡人映射、人工接手、對話權限與資料保留 |
 | Plan usage / quotas | 用量與成本面板 | API／平台配額、儲存、推論與雲端成本 |
 | 團隊工作區 | 現有 OneBridge tenant／workspace identity | 現有身份能力是否足夠；不預先建大型 RBAC／SSO |
 
@@ -271,6 +272,7 @@ Qwen：成效分析、下輪內容與營運建議
 | Three.js | Web 3D／動畫 | MIT | 沿用現有專案 |
 | Blender | 3D 建模、動畫、渲染 | GPL；採外部工具方式，評估散布模式 | 沿用既有環境 |
 | [Infisical](https://github.com/Infisical/infisical) | Secret、憑證及輪替 | MIT 範圍不包含 ee 目錄；企業功能另有授權 | OAuth Secret Provider PoC |
+| [Chatwoot](https://github.com/chatwoot/chatwoot) | 自架多渠道客服收件匣、人工接手、客服報表 | Community 範圍 MIT；enterprise/ 目錄另有授權；需核對所用渠道與版本 | 可選客服層，不接管 OneBridge Task／Approval |
 | [Playwright](https://github.com/microsoft/playwright) | 測試環境瀏覽器 E2E | Apache-2.0；不當作官方發布 API 替代品 | 測試用途優先 |
 | [Chrome DevTools MCP](https://github.com/ChromeDevTools/chrome-devtools-mcp) | Agent 瀏覽器檢查／除錯 | Apache-2.0；限制瀏覽器資料與操作權限 | 選配，官方 API 不足才評估 |
 | [n8n](https://github.com/n8n-io/n8n) | 外部 Webhook／通知／流程 glue | Sustainable Use License / fair-code，不是 OSI 開源；客戶 SaaS 用途需法律審查 | 非必要，不接管任務狀態 |
@@ -354,7 +356,7 @@ Qwen：成效分析、下輪內容與營運建議
 | S1 | Media Bootstrap PoC | Windows 安裝／偵測／版本鎖定／校驗／repair；輸出短 MP4；不覆寫既有環境 | 僅下載已批准工具 |
 | S2 | Qwen Video Golden Task | Qwen 經 MausBot 選工具，產生一個有字幕／動效的短片；有 MP4、ffprobe、關鍵幀與人工審核證據 | 無社群發布 |
 | S3 | ComfyUI Video Model PoC | 固定模型版本與權重 License，成功完成一次本機 T2V 或 I2V；記錄 VRAM、耗時與畫質 | 只使用本機素材／模型 |
-| S4 | 社群模擬發布 Golden Task | OneBridge Task、Artifact、Preview、Approval、Audit、狀態；可取消、可重播去重 | **禁止外部寫入** |
+| S4 | 社群模擬發布 Golden Task + MCP Ads paused-state UAT | OneBridge Task、Artifact、Preview、Approval、Audit、狀態；可取消、可重播去重；Ads 僅讀取暫停狀態與權限邊界 | **禁止發布、啟動廣告或增加預算** |
 | S5 | OAuth staging + 單平台測試 | 測試帳號 OAuth consent、refresh、revoke、scope、租戶隔離、Secret redaction | 不公開發布 |
 | S6 | 單次測試發布 | 另行批准後，測試帳號真實發布 receipt、回讀狀態、逾時對帳 | 需另外明確批准 |
 | S7 | Analytics read-only | 平台 Insights、GA4、訂單測試資料；欄位、時間窗、歸因與缺漏可重現 | 僅讀取 |
@@ -438,6 +440,7 @@ Qwen：成效分析、下輪內容與營運建議
 ### 商業部署與治理候選
 
 - [Infisical](https://github.com/Infisical/infisical) — MIT 範圍與 ee 例外。
+- [Chatwoot](https://github.com/chatwoot/chatwoot) — Community MIT 與 enterprise/ 授權界線；自架客服部署需求。
 - [Playwright](https://github.com/microsoft/playwright)。
 - [Chrome DevTools MCP](https://github.com/ChromeDevTools/chrome-devtools-mcp)。
 - [n8n](https://github.com/n8n-io/n8n) — Sustainable Use License／fair-code 條款。
