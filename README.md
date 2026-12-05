@@ -38,6 +38,7 @@ See:
 - `docs/DEPLOYMENT_AND_WORKERS.md`
 - `docs/RELEASE_OPERATOR.md`
 - `docs/PROVENANCE.md`
+- `docs/REFERENCE_NINE_DEPARTMENT_AI_WORKFORCE.md` (reference only; not a development backlog)
 
 ## Quick start
 
