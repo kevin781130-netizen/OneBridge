@@ -36,11 +36,12 @@ The next high-value work is to replace mocks with real adapters while preserving
 5. Qualify ContextForge providers and adapter SDK packages, then add marketplace/distribution metadata.
 
 
-## Deferred backlog — commercial social operations (after VLA)
+## Deferred backlog — commercial social operations (ONEBRIDGE-only)
 
 - Added: 2026-12-06
+- Scope: **ONEBRIDGE repository and product only. This is not VERA work. Do not modify the VERA repository or treat VERA as a prerequisite for these tasks.**
 - Status: **Planned / not implemented / not part of the current MVP release gate.**
-- Start condition: **Do not begin this work until the user's VLA mainline is complete and the user explicitly asks Claude to start.**
+- Start condition: **Begin only when the user explicitly instructs Claude to start this ONEBRIDGE backlog.**
 - Source: Po Once capability-gap audit. The objective is to reuse mature, independently deployable open-source services rather than rebuild social-platform integrations inside OneBridge.
 
 ### OB-021 — P0: Bind external-action approvals to authenticated identities
@@ -171,7 +172,7 @@ The next high-value work is to replace mocks with real adapters while preserving
 
 ### Claude execution contract
 
-- Start only after VLA completion and explicit user instruction.
+- This is ONEBRIDGE-only work. Start only after the user explicitly instructs Claude to begin; do not impose VLA/VERA project milestones as prerequisites.
 - Execute one backlog ID at a time; do not batch-fork projects.
 - Respect dependency order: OB-021/OB-029 security and license gates, OB-022 qualification before OB-023 adapter work, then OB-024/OB-025; execute OB-030–OB-035 only against the selected qualified provider(s), and OB-036 only if multi-customer SaaS is approved.
 - Before editing, inspect the current branch, HEAD, worktree status and relevant upstream version; preserve all existing user changes.
