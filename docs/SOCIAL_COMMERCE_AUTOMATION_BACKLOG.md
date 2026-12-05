@@ -81,7 +81,6 @@ Po Once 是功能參考，不代表其閉源 SaaS 後端可直接 Fork。只重�
 1. **Approval Hardening**：驗證發布批准能否綁定平台、帳號、文案、媒體 SHA-256、發布時間、revision／plan hash、操作者及單次 nonce；逾時與重播必須 fail closed。
 2. **OpenMausBot → OneBridge UAT**：驗證 submit、status、artifacts、approve、cancel、retry；確認 thread/send ID 與 task_id 對應、重播不重複派送、逾時後可查詢真實執行狀態。
 3. **Pendpost Publishing UAT**：先做模擬發布，驗證內容、媒體、目標帳號、時間、狀態與審批紀錄；第一個驗收 Gate 不得對外部社群帳號寫入或實際發布。
-4. **MCP Ads paused-state UAT**：只驗證暫停狀態、讀取與權限邊界，不啟動廣告、不增加預算、不產生付費操作。
 
 ### P1 — 補齊商業發布的最小真實能力
 
@@ -92,6 +91,7 @@ Po Once 是功能參考，不代表其閉源 SaaS 後端可直接 Fork。只重�
 5. **Large Video Artifact**：用真實大檔驗證上傳、下載、物件儲存、雜湊、容量上限、逾時與權限；只有現有 Artifact 路徑不合格才擴充，不另建 Media Library。
 6. **Chatwoot**：列為客戶訊息／客服通道候選；先驗 webhook、身分映射、對話回覆與人工接手，不建立第二套 Agent Runtime。
 7. **Cloud Always-on UAT**：驗證 API、DB、Object Store、Worker、Webhook、TLS、備份、監控、重啟及本機 GPU Worker 的安全連線；先在隔離環境完成。
+8. **MCP Ads paused-state UAT**：只驗證暫停狀態、讀取與權限邊界，不啟動廣告、不增加預算、不產生付費操作。
 
 ### P2 — 成效與營收回饋閉環
 
