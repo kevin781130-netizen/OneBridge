@@ -4,6 +4,7 @@
 - 日期：2026-12-01
 - 狀態：待實機驗收的延伸企劃，非已實作功能。
 - 上位規格：[CONTROL_PLANE_AGENT_ECOSYSTEM_PLAN.md](CONTROL_PLANE_AGENT_ECOSYSTEM_PLAN.md) v2.0。本文件不得擴大現行封版範圍，亦不得推翻零新增程式碼優先、先驗收再接線的原則。
+- 統一總企劃：[ONEBRIDGE_UNIFIED_CREATIVE_COMMERCE_AUTOMATION_MASTER_PLAN.md](ONEBRIDGE_UNIFIED_CREATIVE_COMMERCE_AUTOMATION_MASTER_PLAN.md)。本文件保留動效製作細節；影音工具安裝與社群商業營運的共同優先序以統一總企劃為準。
 
 ## 1. 目標與不可變更原則
 
