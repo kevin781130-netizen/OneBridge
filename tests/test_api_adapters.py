@@ -22,6 +22,7 @@ def test_adapter_status_endpoint(tmp_path: Path):
     assert [item["name"] for item in payload] == [
         "flowise",
         "hermes",
+        "neko_workflow_compiler",
         "open_design",
     ]
     assert all(item["health"]["status"] == "healthy" for item in payload)
