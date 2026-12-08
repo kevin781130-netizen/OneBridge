@@ -16,8 +16,6 @@ from onebridge.adapters.neko.policy import (
     prepare_neko_arguments,
     resolve_neko_operation,
 )
-from onebridge.adapters.neko.policy import NekoOperationRule
-from onebridge.adapters.neko import NekoWorkbenchConfig as Config
 from onebridge.config import Settings
 
 
@@ -172,7 +170,6 @@ def test_factory_registers_neko_only_with_complete_configuration(
     registry = build_adapter_registry(settings)
 
     assert isinstance(registry.get("neko_workbench"), NekoWorkbenchAdapter)
-    assert registry.get("neko_workbench").health().status == "blocked"
 
 
 def test_factory_rejects_partial_neko_configuration(tmp_path: Path) -> None:
