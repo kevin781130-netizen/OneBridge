@@ -12,6 +12,7 @@ from .base import AdapterRegistry
 from .flowise import FlowisePredictionAdapter
 from .hermes import HermesCommandAdapter
 from .mock import MockAdapter
+from .neko import NekoWorkbenchAdapter, NekoWorkbenchConfig
 from .open_design import OpenDesignMCPAdapter
 
 
@@ -120,6 +121,36 @@ def build_adapter_registry(
     else:
         registry.register(
             MockAdapter("hermes", ["code", "test_report"])
+        )
+
+    has_neko_url = bool(
+        str(settings.neko_workbench_mcp_url or "").strip()
+    )
+    has_neko_token = bool(
+        str(settings.neko_workbench_mcp_token or "").strip()
+    )
+    if has_neko_url != has_neko_token:
+        raise ValueError(
+            "Neko Workbench requires both "
+            "ONEBRIDGE_NEKO_WORKBENCH_MCP_URL and "
+            "ONEBRIDGE_NEKO_WORKBENCH_MCP_TOKEN"
+        )
+
+    if has_neko_url and has_neko_token:
+        neko_config = NekoWorkbenchConfig(
+            mcp_url=str(settings.neko_workbench_mcp_url),
+            bearer_token=str(settings.neko_workbench_mcp_token),
+            timeout_seconds=settings.neko_workbench_timeout_seconds,
+        )
+        registry.register(
+            NekoWorkbenchAdapter(
+                client=McpHttpClient(
+                    url=neko_config.mcp_url,
+                    timeout_seconds=neko_config.timeout_seconds,
+                    authorization=f"Bearer {neko_config.bearer_token}",
+                ),
+                config=neko_config,
+            )
         )
 
     if settings.adapter_plugins:

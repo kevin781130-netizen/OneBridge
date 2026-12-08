@@ -144,6 +144,17 @@ class Settings:
         True,
     )
 
+    neko_workbench_mcp_url: str | None = os.getenv(
+        "ONEBRIDGE_NEKO_WORKBENCH_MCP_URL"
+    )
+    neko_workbench_mcp_token: str | None = field(
+        default_factory=lambda: os.getenv("ONEBRIDGE_NEKO_WORKBENCH_MCP_TOKEN"),
+        repr=False,
+    )
+    neko_workbench_timeout_seconds: float = float(
+        os.getenv("ONEBRIDGE_NEKO_WORKBENCH_TIMEOUT_SECONDS", "120")
+    )
+
     otel_service_name: str = os.getenv(
         "ONEBRIDGE_OTEL_SERVICE_NAME",
         "onebridge",
