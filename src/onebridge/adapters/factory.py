@@ -12,7 +12,7 @@ from .base import AdapterRegistry
 from .flowise import FlowisePredictionAdapter
 from .hermes import HermesCommandAdapter
 from .mock import MockAdapter
-from .neko import NekoWorkbenchAdapter, NekoWorkbenchConfig
+from .neko import NekoWorkbenchAdapter, NekoWorkbenchConfig, NekoWorkflowCompilerAdapter
 from .open_design import OpenDesignMCPAdapter
 
 
@@ -47,6 +47,7 @@ def build_adapter_registry(
     store: ObjectStore | None = None,
 ) -> AdapterRegistry:
     registry = AdapterRegistry()
+    registry.register(NekoWorkflowCompilerAdapter())
 
     has_flowise_url = bool(settings.flowise_base_url)
     has_flowise_id = bool(settings.flowise_chatflow_id)

@@ -4,6 +4,7 @@ import pytest
 
 from onebridge.adapters.factory import build_adapter_registry
 from onebridge.adapters.flowise import FlowisePredictionAdapter
+from onebridge.adapters.neko import NekoWorkflowCompilerAdapter
 from onebridge.config import Settings
 
 
@@ -25,7 +26,8 @@ def test_factory_uses_real_flowise_when_fully_configured(tmp_path: Path):
 
     registry = build_adapter_registry(settings)
     assert isinstance(registry.get("flowise"), FlowisePredictionAdapter)
-    assert registry.names() == ["flowise", "hermes", "open_design"]
+    assert registry.names() == ["flowise", "hermes", "neko_workflow_compiler", "open_design"]
+    assert isinstance(registry.get("neko_workflow_compiler"), NekoWorkflowCompilerAdapter)
 
 
 def test_factory_fails_closed_on_partial_flowise_config(tmp_path: Path):

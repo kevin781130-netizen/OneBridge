@@ -59,3 +59,8 @@ Unknown operations are denied. Adapter cancellation is also denied until it can 
 3. Add OneBridge's durable pre-execution approval contract before enabling generation, engine control, or writes.
 4. Add bounded artifact transfer for generated media; do not expose arbitrary local file paths through MCP results.
 5. Qualify the adapter against the pinned Neko source revision before enabling it in production.
+
+
+## Local workflow analysis
+
+See [NEKO_WORKFLOW_COMPILER.md](NEKO_WORKFLOW_COMPILER.md) for the independent, local-only ComfyUI LiteGraph parser and static dependency analyzer.
