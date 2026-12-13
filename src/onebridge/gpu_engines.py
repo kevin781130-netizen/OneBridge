@@ -43,7 +43,7 @@ class LocalJSON:
                 raise ValueError
         except ValueError as exc:
             raise ValueError("literal_loopback_origin_required") from exc
-        if not math.isfinite(timeout) or not 0 < timeout <= 300:
+        if not math.isfinite(timeout) or not 0 < timeout <= 600:
             raise ValueError("invalid_timeout")
         self.base_url = base_url.rstrip("/")
         self.token = token

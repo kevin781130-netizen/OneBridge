@@ -87,7 +87,7 @@ def test_comfyui_requires_api_workflow():
 
 
 def test_comfyui_timeout_fails_closed(monkeypatch):
-    api = Fake([{"prompt_id": "1234"}])
+    api = Fake([{"prompt_id": "1234"}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}])
     driver = ComfyUIWorkflowDriver(timeout=1, poll_seconds=0.1)
     driver.http = api
     with pytest.raises(EngineLifecycleError, match="timeout"):
