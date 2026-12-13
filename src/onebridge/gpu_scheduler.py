@@ -140,6 +140,14 @@ class GPULeaseStore:
 
     def enqueue(self, request_id: str, *, gpu_uuid: str, engine: str,
                 model: str, min_free_mib: int) -> GPURequest:
+        with self._transaction() as conn:
+            return self._enqueue_in_transaction(
+                conn, request_id, gpu_uuid=gpu_uuid, engine=engine,
+                model=model, min_free_mib=min_free_mib)
+
+    def _enqueue_in_transaction(self, conn: sqlite3.Connection, request_id: str,
+                                *, gpu_uuid: str, engine: str, model: str,
+                                min_free_mib: int) -> GPURequest:
         values = (gpu_uuid, engine, model, min_free_mib)
         if not all(isinstance(v, str) and 0 < len(v) <= 512 and v.strip()
                    for v in (request_id, gpu_uuid, engine, model)):
@@ -148,17 +156,16 @@ class GPULeaseStore:
             raise ValueError("physical_gpu_uuid_required")
         if type(min_free_mib) is not int or min_free_mib < 0:
             raise ValueError("invalid_min_free_mib")
-        with self._transaction() as conn:
-            self._expire(conn, self.clock())
-            conn.execute(
-                "INSERT OR IGNORE INTO gpu_requests "
-                "(request_id,gpu_uuid,engine,model,min_free_mib,state) "
-                "VALUES (?,?,?,?,?,'queued')", (request_id, *values),
-            )
-            job = self._get(conn, request_id)
-            if (job.gpu_uuid, job.engine, job.model, job.min_free_mib) != values:
-                raise GPUConflict("idempotency_payload_mismatch")
-            return job
+        self._expire(conn, self.clock())
+        conn.execute(
+            "INSERT OR IGNORE INTO gpu_requests "
+            "(request_id,gpu_uuid,engine,model,min_free_mib,state) "
+            "VALUES (?,?,?,?,?,'queued')", (request_id, *values),
+        )
+        job = self._get(conn, request_id)
+        if (job.gpu_uuid, job.engine, job.model, job.min_free_mib) != values:
+            raise GPUConflict("idempotency_payload_mismatch")
+        return job
 
     def get(self, request_id: str) -> GPURequest:
         with self._transaction() as conn:
