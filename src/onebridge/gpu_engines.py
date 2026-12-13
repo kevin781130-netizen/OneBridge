@@ -53,12 +53,13 @@ class LocalJSON:
 
     def __call__(self, method: str, path: str,
                  payload: dict[str, Any] | None = None) -> Any:
-        if (method, path) not in {
+        allowed = (method, path) in {
             ("GET", "/api/v1/models"), ("POST", "/api/v1/models/load"),
-            ("POST", "/api/v1/models/unload"), ("GET", "/v1/status"),
+            ("POST", "/api/v1/models/unload"), ("POST", "/v1/chat/completions"), ("GET", "/v1/status"),
             ("POST", "/v1/load"), ("POST", "/v1/unload"),
-            ("GET", "/queue"), ("POST", "/free"),
-        }:
+            ("GET", "/queue"), ("POST", "/free"), ("POST", "/prompt"),
+        } or (method == "GET" and path.startswith("/history/") and len(path) <= 128 and path[9:].replace("-", "").isalnum())
+        if not allowed:
             raise EngineLifecycleError("endpoint_not_allowed")
         headers = {"Accept": "application/json"}
         if self.token:
